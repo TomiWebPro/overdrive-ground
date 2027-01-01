@@ -9,6 +9,16 @@ Lead your squad down an endless desert highway, collect recruits through positiv
 
 See [Game brief and controls.md](Game%20brief%20and%20controls.md) for the full gameplay guide, class stats, enemy guide, and keyboard/touch controls.
 
+## Screenshots
+
+### Desktop (`1280×720`)
+![OVERDRIVE Ground Run desktop gameplay](docs/screenshots/desktop-gameplay.png)
+
+### Mobile View (Bottom Upgrade Dock)
+| Portrait (`390×844`) | Landscape (`844×390`) |
+| :---: | :---: |
+| <img src="docs/screenshots/mobile-portrait.png" alt="Mobile portrait gameplay with bottom-docked upgrade buttons" width="260" /> | <img src="docs/screenshots/mobile-landscape.png" alt="Mobile landscape gameplay with bottom-corner upgrade buttons" width="480" /> |
+
 ## Mobile Layout Update (Beta)
 - In **mobile portrait** view, all upgrade buttons (**Full Upgrade**, **Gunner**, **Railgunner**, **Rocketeer**, **Guardian**, **Fire Rate**, **Damage**, **Armor**) are docked cleanly near the bottom of the screen for easier thumb reach.
 - In **mobile landscape** view, **Full Upgrade** and the specialist class buttons are positioned along the bottom corners beside the stat upgrades.
