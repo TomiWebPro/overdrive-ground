@@ -2,53 +2,40 @@ $ErrorActionPreference = 'Stop'
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $RepoRoot = Resolve-Path (Join-Path $ScriptDir '..\..')
-$BuildDir = Join-Path $RepoRoot 'build\windows'
+$WwwDir = Join-Path $ScriptDir 'www'
+$OutDir = Join-Path $ScriptDir 'out'
 $DistDir = Join-Path $RepoRoot 'dist'
-$ZipPath = Join-Path $BuildDir 'www.zip'
 $OutExe = Join-Path $DistDir 'Overdrive-Ground-beta.exe'
-$IconPath = Join-Path $ScriptDir 'app.ico'
-$LauncherCs = Join-Path $ScriptDir 'Launcher.cs'
 
-$Csc = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe'
-if (-not (Test-Path $Csc)) {
-    throw "csc.exe not found at $Csc"
+if (Test-Path $WwwDir) { Remove-Item $WwwDir -Recurse -Force }
+if (Test-Path $OutDir) { Remove-Item $OutDir -Recurse -Force }
+New-Item -ItemType Directory -Path $WwwDir, $DistDir -Force | Out-Null
+
+# Stage runtime web files directly into packaging/windows/www (bundled inside app.asar)
+foreach ($f in @('index.html', 'style.css', 'game.js', 'scene.js', 'controls.js')) {
+    Copy-Item (Join-Path $RepoRoot $f) -Destination $WwwDir -Force
+}
+Copy-Item (Join-Path $RepoRoot 'assets') -Destination (Join-Path $WwwDir 'assets') -Recurse -Force
+
+Push-Location $ScriptDir
+try {
+    if (-not (Test-Path (Join-Path $ScriptDir 'node_modules'))) {
+        & npm install
+        if ($LASTEXITCODE -ne 0) { throw "npm install failed" }
+    }
+    $env:CSC_IDENTITY_AUTO_DISCOVERY = 'false'
+    & npx electron-builder --win portable --x64 --publish never
+    if ($LASTEXITCODE -ne 0) { throw "electron-builder failed" }
+} finally {
+    Pop-Location
 }
 
-if (Test-Path $BuildDir) { Remove-Item $BuildDir -Recurse -Force }
-New-Item -ItemType Directory -Path $BuildDir -Force | Out-Null
-New-Item -ItemType Directory -Path $DistDir -Force | Out-Null
+$BuiltExe = Join-Path $OutDir 'Overdrive-Ground-beta.exe'
+if (-not (Test-Path $BuiltExe)) { throw "Expected EXE not found at $BuiltExe" }
+Copy-Item $BuiltExe -Destination $OutExe -Force
 
-# Stage only runtime game files into www.zip
-$StageDir = Join-Path $BuildDir 'www'
-New-Item -ItemType Directory -Path $StageDir -Force | Out-Null
-$GameFiles = @('index.html', 'style.css', 'game.js', 'scene.js', 'controls.js')
-foreach ($f in $GameFiles) {
-    Copy-Item (Join-Path $RepoRoot $f) -Destination $StageDir -Force
-}
-Copy-Item (Join-Path $RepoRoot 'assets') -Destination (Join-Path $StageDir 'assets') -Recurse -Force
+# Clean temporary staged www copy so source files stay in one place
+Remove-Item $WwwDir -Recurse -Force
 
-Add-Type -AssemblyName System.IO.Compression.FileSystem
-[System.IO.Compression.ZipFile]::CreateFromDirectory($StageDir, $ZipPath, [System.IO.Compression.CompressionLevel]::Optimal, $false)
-
-$CscArgs = @(
-    '/nologo',
-    '/target:winexe',
-    '/optimize+',
-    '/platform:anycpu',
-    "/out:$OutExe",
-    "/win32icon:$IconPath",
-    "/resource:$ZipPath,www.zip",
-    '/reference:System.dll',
-    '/reference:System.Windows.Forms.dll',
-    '/reference:System.IO.Compression.dll',
-    '/reference:System.IO.Compression.FileSystem.dll',
-    $LauncherCs
-)
-
-& $Csc @CscArgs
-if ($LASTEXITCODE -ne 0) {
-    throw "csc.exe failed with exit code $LASTEXITCODE"
-}
-
-$SizeKB = [Math]::Round((Get-Item $OutExe).Length / 1KB, 1)
-Write-Host "Built $OutExe ($SizeKB KB)"
+$SizeMB = [Math]::Round((Get-Item $OutExe).Length / 1MB, 1)
+Write-Host "Built standalone Electron EXE: $OutExe ($SizeMB MB)"

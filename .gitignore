@@ -1,6 +1,9 @@
 # Build outputs
 dist/
 build/
+node_modules/
+packaging/windows/stage/
+packaging/windows/out/
 *.exe
 *.apk
 *.aab

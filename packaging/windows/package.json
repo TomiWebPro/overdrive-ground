@@ -1,0 +1,45 @@
+{
+  "name": "overdrive-ground-beta",
+  "productName": "Overdrive Ground Beta",
+  "version": "0.1.0-beta",
+  "description": "OVERDRIVE • Ground Run (Beta) — made by tomiwebpro",
+  "author": "tomiwebpro",
+  "main": "main.js",
+  "scripts": {
+    "build:win": "electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "latest",
+    "electron-builder": "latest"
+  },
+  "build": {
+    "appId": "com.tomiwebpro.overdriveground",
+    "productName": "Overdrive Ground Beta",
+    "asar": true,
+    "directories": {
+      "output": "out",
+      "buildResources": "."
+    },
+    "files": [
+      "main.js",
+      "app.ico",
+      "www/**/*"
+    ],
+    "win": {
+      "icon": "app.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signExecutable": false
+    },
+    "portable": {
+      "artifactName": "Overdrive-Ground-beta.exe",
+      "requestExecutionLevel": "user"
+    }
+  }
+}

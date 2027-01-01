@@ -15,8 +15,8 @@ See [Game brief and controls.md](Game%20brief%20and%20controls.md) for the full 
 
 ## Downloads (Beta)
 Grab the latest builds from the **`beta`** GitHub Release:
-- **Windows**: `Overdrive-Ground-beta.exe` (self-contained launcher; embeds the game files and opens a dedicated app window using Microsoft Edge)
-- **Android**: `Overdrive-Ground-beta.apk` (installable offline APK built with the Android SDK; wraps the bundled game in a hardware-accelerated WebGL 2 `WebView`)
+- **Windows**: `Overdrive-Ground-beta.exe` (~106 MB) — fully self-contained portable **Electron** desktop app embedding Chromium, WebGL 2, Web Audio, and all game files inside `app.asar` (no browser, installer, or external files required).
+- **Android**: `Overdrive-Ground-beta.apk` (~782 KB) — standalone offline APK bundling all 14 game files (`1.25 MB` uncompressed, compressed to `~629 KB` inside the APK) with zero `INTERNET` permission. It uses Android's built-in Chromium WebView rather than bundling a duplicate browser engine, which is why the real standalone APK is under 1 MB.
 
 ### Run in a browser
 No build step is required—open `index.html` directly in a browser with WebGL 2 support, or serve this folder locally:
@@ -30,13 +30,13 @@ Then visit `http://127.0.0.1:8123/`.
 ## Building from Source
 
 ### Windows EXE (`Overdrive-Ground-beta.exe`)
-Requires Windows with `.NET Framework 4.x` (`csc.exe`, built into Windows):
+Requires Node.js and `npm` (installs Electron and `electron-builder` locally inside `packaging/windows`):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\packaging\windows\build-windows.ps1
 ```
 
-Outputs `dist\Overdrive-Ground-beta.exe`.
+Outputs a standalone portable `dist\Overdrive-Ground-beta.exe` (~106 MB) with Chromium and the game bundled inside `app.asar`.
 
 ### Android APK (`Overdrive-Ground-beta.apk`)
 Requires the Android SDK (`build-tools` + a `platforms/android-*` jar) and a JDK (`javac`, `keytool`), configured via `ANDROID_HOME` and `JAVA_HOME`:

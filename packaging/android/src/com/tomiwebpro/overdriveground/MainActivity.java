@@ -6,16 +6,21 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.webkit.ConsoleMessage;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -24,8 +29,10 @@ import java.util.Locale;
 import java.util.Map;
 
 public class MainActivity extends Activity {
+    private static final String TAG = "OverdriveGround";
     private static final String APP_HOST = "appassets.androidplatform.net";
-    private static final String START_URL = "https://" + APP_HOST + "/index.html";
+    private static final String APP_ORIGIN = "https://" + APP_HOST;
+    private static final String START_URL = APP_ORIGIN + "/index.html";
     private static final Map<String, String> MIME_TYPES = new HashMap<>();
 
     static {
@@ -65,6 +72,7 @@ public class MainActivity extends Activity {
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         webView.setVerticalScrollBarEnabled(false);
         webView.setHorizontalScrollBarEnabled(false);
+        webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -81,18 +89,26 @@ public class MainActivity extends Activity {
         settings.setAllowContentAccess(false);
 
         final AssetManager assets = getAssets();
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onConsoleMessage(ConsoleMessage message) {
+                Log.i(TAG, message.messageLevel() + ": " + message.message()
+                    + " (" + message.sourceId() + ":" + message.lineNumber() + ")");
+                return true;
+            }
+        });
+
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 if (!APP_HOST.equals(uri.getHost())) {
-                    return null;
+                    return new WebResourceResponse("text/plain", "utf-8", 403, "Blocked", null, null);
                 }
                 String path = uri.getPath();
                 if (path == null || path.isEmpty() || "/".equals(path)) {
                     path = "/index.html";
                 }
-                // Strip leading slash and prevent path traversal.
                 while (path.startsWith("/")) path = path.substring(1);
                 if (path.contains("..")) {
                     return new WebResourceResponse("text/plain", "utf-8", 403, "Forbidden", null, null);
@@ -101,21 +117,62 @@ public class MainActivity extends Activity {
                     InputStream stream = assets.open("www/" + path);
                     String mime = mimeFor(path);
                     String encoding = isText(mime) ? "utf-8" : null;
-                    return new WebResourceResponse(mime, encoding, stream);
+                    Map<String, String> headers = new HashMap<>();
+                    headers.put("Cache-Control", "no-cache");
+                    headers.put("Access-Control-Allow-Origin", APP_ORIGIN);
+                    return new WebResourceResponse(mime, encoding, 200, "OK", headers, stream);
                 } catch (IOException e) {
                     return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", null, null);
                 }
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return !APP_HOST.equals(request.getUrl().getHost());
             }
         });
 
         setContentView(webView);
         hideSystemBars();
 
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                new OnBackInvokedCallback() {
+                    @Override
+                    public void onBackInvoked() {
+                        handleBack();
+                    }
+                }
+            );
+        }
+
         if (savedInstanceState != null) {
             webView.restoreState(savedInstanceState);
         } else {
             webView.loadUrl(START_URL);
         }
+    }
+
+    private void handleBack() {
+        if (webView == null) {
+            finish();
+            return;
+        }
+        webView.evaluateJavascript(
+            "(function(){if(typeof S!=='undefined'&&S.state==='play'&&typeof pause==='function'){pause();return 'paused';}return 'exit';})()",
+            value -> {
+                if (value == null || !value.contains("paused")) {
+                    finish();
+                }
+            }
+        );
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public void onBackPressed() {
+        handleBack();
     }
 
     private void hideSystemBars() {
