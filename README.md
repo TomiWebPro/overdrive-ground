@@ -2,7 +2,8 @@
 
 > **Beta Release** — This game is currently in **beta**.  
 > Made by **tomiwebpro**.  
-> Models used: **GPT 6.3 Astra** and **Gemini Helium** (from Google).
+> Models used: **GPT 6.3 Astra** and **Gemini Helium** (from Google).  
+> **[Download the latest Beta builds (Windows EXE & Android APK) →](https://github.com/TomiWebPro/overdrive-ground/releases/tag/beta)**
 
 Lead your squad down an endless desert highway, collect recruits through positive gates, dodge Titan lanes and mortar strikes, equip specialist classes, and upgrade your army mid-run.
 
@@ -14,9 +15,9 @@ See [Game brief and controls.md](Game%20brief%20and%20controls.md) for the full 
 - Squad framing and numbered lane badges adjust automatically so they stay clear of the bottom dock.
 
 ## Downloads (Beta)
-Grab the latest builds from the **`beta`** GitHub Release:
-- **Windows**: `Overdrive-Ground-beta.exe` (~106 MB) — fully self-contained portable **Electron** desktop app embedding Chromium, WebGL 2, Web Audio, and all game files inside `app.asar` (no browser, installer, or external files required).
-- **Android**: `Overdrive-Ground-beta.apk` (~782 KB) — standalone offline APK bundling all 14 game files (`1.25 MB` uncompressed, compressed to `~629 KB` inside the APK) with zero `INTERNET` permission. It uses Android's built-in Chromium WebView rather than bundling a duplicate browser engine, which is why the real standalone APK is under 1 MB.
+Grab the latest builds from the **[`beta` GitHub Release](https://github.com/TomiWebPro/overdrive-ground/releases/tag/beta)**:
+- **Windows**: [`Overdrive-Ground-beta.exe`](https://github.com/TomiWebPro/overdrive-ground/releases/download/beta/Overdrive-Ground-beta.exe) (~106 MB) — fully self-contained portable **Electron** desktop app embedding Chromium, WebGL 2, Web Audio, and all game files inside `app.asar` (no browser, installer, or external files required).
+- **Android**: [`Overdrive-Ground-beta.apk`](https://github.com/TomiWebPro/overdrive-ground/releases/download/beta/Overdrive-Ground-beta.apk) (~782 KB) — standalone offline APK bundling all 14 game files (`1.25 MB` uncompressed, compressed to `~629 KB` inside the APK) with zero `INTERNET` permission. It uses Android's built-in Chromium WebView rather than bundling a duplicate browser engine, which is why the real standalone APK is under 1 MB.
 
 ### Run in a browser
 No build step is required—open `index.html` directly in a browser with WebGL 2 support, or serve this folder locally:
