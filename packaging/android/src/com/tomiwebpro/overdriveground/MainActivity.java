@@ -1,5 +1,6 @@
 package com.tomiwebpro.overdriveground;
 
+import android.annotation.TargetApi;
 import android.app.Activity;
 import android.content.res.AssetManager;
 import android.graphics.Color;
@@ -13,7 +14,9 @@ import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.webkit.ConsoleMessage;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -22,8 +25,10 @@ import android.webkit.WebViewClient;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -72,7 +77,6 @@ public class MainActivity extends Activity {
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         webView.setVerticalScrollBarEnabled(false);
         webView.setHorizontalScrollBarEnabled(false);
-        webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -84,7 +88,6 @@ public class MainActivity extends Activity {
         settings.setDisplayZoomControls(false);
         settings.setLoadWithOverviewMode(true);
         settings.setUseWideViewPort(true);
-        settings.setBlockNetworkLoads(true);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
 
@@ -103,15 +106,15 @@ public class MainActivity extends Activity {
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 if (!APP_HOST.equals(uri.getHost())) {
-                    return new WebResourceResponse("text/plain", "utf-8", 403, "Blocked", null, null);
+                    return textResponse(403, "Blocked", "Blocked external request");
                 }
                 String path = uri.getPath();
                 if (path == null || path.isEmpty() || "/".equals(path)) {
-                    path = "/index.html";
+                    path = "index.html";
                 }
                 while (path.startsWith("/")) path = path.substring(1);
-                if (path.contains("..")) {
-                    return new WebResourceResponse("text/plain", "utf-8", 403, "Forbidden", null, null);
+                if (path.contains("..") || path.contains("\\")) {
+                    return textResponse(403, "Forbidden", "Forbidden");
                 }
                 try {
                     InputStream stream = assets.open("www/" + path);
@@ -119,10 +122,11 @@ public class MainActivity extends Activity {
                     String encoding = isText(mime) ? "utf-8" : null;
                     Map<String, String> headers = new HashMap<>();
                     headers.put("Cache-Control", "no-cache");
-                    headers.put("Access-Control-Allow-Origin", APP_ORIGIN);
+                    headers.put("Access-Control-Allow-Origin", "*");
                     return new WebResourceResponse(mime, encoding, 200, "OK", headers, stream);
                 } catch (IOException e) {
-                    return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", null, null);
+                    Log.e(TAG, "Missing bundled asset: www/" + path, e);
+                    return textResponse(404, "Not Found", "Asset not found: www/" + path);
                 }
             }
 
@@ -130,21 +134,26 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return !APP_HOST.equals(request.getUrl().getHost());
             }
+
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                if (request.isForMainFrame()) {
+                    Log.e(TAG, "WebView main frame error: " + error.getDescription());
+                }
+            }
+
+            @Override
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                Log.e(TAG, "WebView render process gone (didCrash=" + (Build.VERSION.SDK_INT >= 26 && detail.didCrash()) + ")");
+                return false;
+            }
         });
 
         setContentView(webView);
         hideSystemBars();
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
-                OnBackInvokedDispatcher.PRIORITY_DEFAULT,
-                new OnBackInvokedCallback() {
-                    @Override
-                    public void onBackInvoked() {
-                        handleBack();
-                    }
-                }
-            );
+            BackHandlerApi33.register(this);
         }
 
         if (savedInstanceState != null) {
@@ -154,7 +163,22 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void handleBack() {
+    @TargetApi(Build.VERSION_CODES.TIRAMISU)
+    private static class BackHandlerApi33 {
+        static void register(final MainActivity activity) {
+            activity.getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                new OnBackInvokedCallback() {
+                    @Override
+                    public void onBackInvoked() {
+                        activity.handleBack();
+                    }
+                }
+            );
+        }
+    }
+
+    void handleBack() {
         if (webView == null) {
             finish();
             return;
@@ -227,6 +251,17 @@ public class MainActivity extends Activity {
             webView = null;
         }
         super.onDestroy();
+    }
+
+    private static WebResourceResponse textResponse(int code, String reason, String body) {
+        return new WebResourceResponse(
+            "text/plain",
+            "utf-8",
+            code,
+            reason,
+            null,
+            new ByteArrayInputStream(body.getBytes(StandardCharsets.UTF_8))
+        );
     }
 
     private static String mimeFor(String path) {

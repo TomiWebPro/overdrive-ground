@@ -4,6 +4,5 @@
         <item name="android:windowBackground">#12243a</item>
         <item name="android:statusBarColor">#12243a</item>
         <item name="android:navigationBarColor">#08152d</item>
-        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
     </style>
 </resources>
