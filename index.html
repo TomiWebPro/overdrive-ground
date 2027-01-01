@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#12243a">
+<title>OVERDRIVE • Ground Run</title>
+<link rel="stylesheet" href="style.css?v=ground-14">
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+<symbol id="sound" viewBox="0 0 32 32"><path d="M3 11h6l8-7v24l-8-7H3z"/><path d="M21 10q6 6 0 12m4-16q10 10 0 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="mute" viewBox="0 0 32 32"><path d="M3 11h6l8-7v24l-8-7H3z"/><path d="m21 12 8 8m-8 0 8-8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></symbol>
+<symbol id="pause" viewBox="0 0 32 32"><rect x="6" y="5" width="7.5" height="22" rx="1.5"/><rect x="18.5" y="5" width="7.5" height="22" rx="1.5"/></symbol>
+<symbol id="cup" viewBox="0 0 32 32"><path d="M8 3h16v3h6v4q0 8-9 9l-3 3v3h6v4H8v-4h6v-3l-3-3q-9-1-9-9V6h6zm0 6H5q0 5 4 6zm16 0-1 6q4-1 4-6z"/></symbol>
+<symbol id="team" viewBox="0 0 40 32"><path d="M8 26v-5q0-5 8-6l4 4 4-4q8 1 8 6v5zM13 8a7 7 0 1 1 14 0 7 7 0 1 1-14 0M2 12a5 5 0 1 1 10 0 5 5 0 1 1-10 0m26 0a5 5 0 1 1 10 0 5 5 0 1 1-10 0M1 25v-4q0-3 7-3l-2 3v4zm38 0h-5v-4l-2-3q7 0 7 3z"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><path d="M5 10V8a7 7 0 0 1 14 0v2h2v12H3V10zm3 0h8V8a4 4 0 1 0-8 0zm2.4 4v5h3.2v-5z" fill-rule="evenodd"/></symbol>
+<symbol id="splitIcon" viewBox="0 0 48 42"><path d="M2 3h17l-6 6 11 11L35 9l-6-6h17v17l-6-6-12 12v13h-8V26L8 14l-6 6z"/></symbol>
+<symbol id="rate" viewBox="0 0 64 64"><path fill="#fff" d="M23 7h20l-5 7H14zm-9 12h19l-5 7H3zM2 31h20l-5 7H1z"/><g transform="rotate(36 41 29)"><path fill="#ffb400" d="M32 36V14l4-9 5-6 5 6 4 9v22z"/><path fill="#fff7a4" d="m35 16 5-12v30h-5z"/><path fill="#ff7011" d="M30 38h22v10H30z"/><path fill="#ffe146" d="M31 39h20v5H31z"/><path fill="#fff" d="M32 51h18l-9 14z"/></g></symbol>
+<symbol id="dmg" viewBox="0 0 64 64"><path fill="#ff511b" d="m2 32 15-6-9-17 19 9 7-17 6 16 18-8-10 17 15 7-14 5 6 18-16-8-9 15-4-15-20 8 11-17z"/><path fill="#ffcf23" d="m14 33 11-4-6-10 11 5 4-13 3 13 10-5-6 11 11 4-11 2 5 11-10-6-5 12-1-12-13 6 8-11z"/><path fill="white" d="m24 33 7-2 2-8 2 8 8 2-8 2-3 7-1-7z"/></symbol>
+<symbol id="plate" viewBox="0 0 64 64"><path fill="#052c50" d="M32 2 58 11v19q0 19-26 33Q6 49 6 30V11Z"/><path fill="#e1fffc" d="M32 3 57 12v18q0 18-25 31Q7 48 7 30V12Z"/><path fill="#19e4dc" d="M32 9 51 16v14q0 14-19 24-19-10-19-24V16Z"/><path fill="#0884ae" d="M32 9 51 16v14q0 14-19 24Z"/><path fill="white" d="M29 19h6v8h8v6h-8v8h-6v-8h-8v-6h8z"/></symbol>
+<symbol id="hand" viewBox="0 0 44 48"><path d="M14 26V6c0-6 8-6 8 0v12c1-5 8-5 8 0 2-4 7-2 7 2q6-1 6 6l-1 9-5 10H17L3 29c-4-6 2-9 6-6z" stroke="#132238" stroke-width="3.4" stroke-linejoin="round" fill="white"/></symbol>
+<symbol id="next" viewBox="0 0 40 32"><path d="M0 2h10l10 14-10 14H0l10-14zm17 0h10l10 14-10 14H17l10-14z"/></symbol>
+</defs></svg>
+<main id="stage">
+<canvas id="sky"></canvas><canvas id="world" aria-label="Desert road. Drag left or right to steer your squad."></canvas><canvas id="fx"></canvas>
+<section id="hud">
+ <div class="brand"><div class="logo"><i></i>OVER<span>DRIVE</span></div>
+ <div class="route"><span class="edition">GROUND RUN</span><strong id="level">LEVEL 1</strong><div class="track"><div id="progress"></div></div><b class="flag"></b></div></div>
+ <div class="mileage"><div id="meters">0<span> M</span></div><div class="best"><svg><use href="#cup"/></svg>BEST <b id="best">0 M</b></div></div>
+ <div class="topright">
+ <div class="wallet"><i class="coin"></i><b id="cash">0</b></div>
+ <button class="square" id="soundBtn" aria-label="Mute sounds" title="Sound (M)"><svg><use href="#sound"/></svg></button>
+ <button class="square" id="pauseBtn" aria-label="Pause and help" title="Pause and controls (Esc)"><svg><use href="#pause"/></svg></button>
+ </div>
+ <div id="loadout">
+  <button id="fullBuy" title="Full squad upgrade (U)"><svg viewBox="0 0 36 36"><path d="M2 5l16 8L34 5v8l-16 8-16-8zm0 12 16 8 16-8v8l-16 8-16-8z"/></svg><strong>FULL UPGRADE</strong><kbd>U</kbd><small></small></button>
+  <div class="classes near" id="leftClasses" role="group" aria-label="Gunner and railgunner"></div>
+  <div class="classes far" id="rightClasses" role="group" aria-label="Rocketeer and guardian"></div>
+ </div>
+ <div id="orders" hidden>
+  <strong id="pickCount">CIRCLE TROOPS</strong>
+  <button id="half">HALF</button><button id="all">ALL</button>
+  <button id="recall">REGROUP</button><button id="cancel">CANCEL</button>
+ </div>
+ <div class="shop" id="shop">
+  <button id="raiseRate" data-shop="rate" class="upgrade"><div class="badge"><svg><use href="#rate"/></svg></div><strong>FIRE RATE</strong><kbd>F</kbd><small></small><div class="price"></div></button>
+  <button id="power" data-shop="power" class="upgrade"><div class="badge"><svg><use href="#dmg"/></svg></div><strong>DAMAGE</strong><kbd>D</kbd><small></small><div class="price"></div></button>
+  <button id="armor" data-shop="armor" class="upgrade"><div class="badge"><svg><use href="#plate"/></svg></div><strong>ARMOR</strong><kbd>A</kbd><small></small><div class="price"></div></button>
+ </div>
+ <button id="start" aria-label="Start the run. Drag to move or press a lane number.">
+ <svg class="left"><use href="#next"/></svg><svg class="hand"><use href="#hand"/></svg>
+ <b>DRAG OR PRESS 1–3</b><svg class="right"><use href="#next"/></svg>
+ </button>
+ <div id="notice" role="status"></div>
+ <button id="split" class="square" hidden><svg><use href="#splitIcon"/></svg><small>SPLIT</small><kbd>SPACE</kbd></button>
+</section>
+<div id="overlay" hidden><div id="dialog" role="dialog" aria-modal="true"></div></div>
+</main>
+<script src="assets/engine.js"></script><script src="assets/effects.js?v=ground-13"></script>
+<script src="game.js?v=ground-13"></script><script src="scene.js?v=ground-14"></script><script src="controls.js?v=ground-13"></script>
+</body></html>
